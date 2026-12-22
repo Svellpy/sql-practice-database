@@ -1,37 +1,137 @@
-# Public Home DB
+# sql-practice-database
 
-Учебная база данных для практики SQL.  
-Содержит таблицы пользователей, заказов, товаров и позиций заказов.  
+[![SQL check](https://github.com/Svellpy/sql-practice-database/actions/workflows/check.yml/badge.svg)](https://github.com/Svellpy/sql-practice-database/actions/workflows/check.yml)
 
+[English](#english) | [Русский](#русский)
 
-## Таблицы
-- **users** — пользователи
-<img width="1079" height="773" alt="image" src="https://github.com/user-attachments/assets/ac51e0a9-9a6d-4368-94be-9b63900956da" />
+## English
 
+A small online shop database for SQL practice: users, products, orders and order items, plus 21 queries from simple selects to window functions.
+Comments in the SQL files are in Russian.
 
-- **orders** — заказы  
-<img width="733" height="777" alt="image" src="https://github.com/user-attachments/assets/7c318da7-9b4d-42ae-9208-464f8d9e98fa" />
+**Stack:** MySQL 8, GitHub Actions
 
-- **order_items** — позиции заказов
-<img width="798" height="771" alt="image" src="https://github.com/user-attachments/assets/b673dc53-c63a-4ce3-9d8e-0f7e62bfc6ae" />
+### Database schema
 
-  
-- **products** — товары
-<img width="1407" height="782" alt="image" src="https://github.com/user-attachments/assets/dbaf0bdc-6e7a-4ec9-8740-dddf61cd2224" />
+```mermaid
+erDiagram
+    users ||--o{ orders : places
+    orders ||--|{ order_items : contains
+    products ||--o{ order_items : "is ordered in"
+    users {
+        int id PK
+        varchar fio
+        int age
+        varchar email
+        varchar phone
+    }
+    orders {
+        int id PK
+        int user_id FK
+        date order_date
+        varchar status
+    }
+    order_items {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal price
+    }
+    products {
+        int id PK
+        varchar name
+        text description
+        decimal price
+        int stock
+    }
+```
 
+### Queries
 
-## Выполненные команды (SQL-практика)
-1. Простые выборки
-<img width="838" height="665" alt="image" src="https://github.com/user-attachments/assets/c03ec3c4-3ef0-4800-85b1-f52644fdd919" />
+| File | Topics |
+|------|--------|
+| [01_select.sql](queries/01_select.sql) | `WHERE`, `LIKE`, `BETWEEN` |
+| [02_sort_and_limit.sql](queries/02_sort_and_limit.sql) | `ORDER BY`, `LIMIT`, `OFFSET` |
+| [03_aggregation.sql](queries/03_aggregation.sql) | `COUNT`, `AVG`, `GROUP BY`, `HAVING` |
+| [04_join.sql](queries/04_join.sql) | `JOIN`, `LEFT JOIN`, joining four tables |
+| [05_subqueries.sql](queries/05_subqueries.sql) | subqueries, `NOT EXISTS`, `ROW_NUMBER` |
+| [06_data_checks.sql](queries/06_data_checks.sql) | searching for errors in the data |
 
-<img width="1406" height="634" alt="image" src="https://github.com/user-attachments/assets/383f5565-6c26-400d-874e-3a5d2dc208f4" />
+### Data errors that were found and fixed
 
-2. Работа с сортировкой и лимитами
-<img width="622" height="342" alt="image" src="https://github.com/user-attachments/assets/6581f2c3-7c44-47f6-92ac-6f76c3b148c5" />
+The first version of the database had mistakes that queries like those in [06_data_checks.sql](queries/06_data_checks.sql) can find:
 
-3. Агрегации
-<img width="453" height="353" alt="image" src="https://github.com/user-attachments/assets/0ff3ac05-afb7-42e3-bc42-8579a5b26f9f" />
+| Problem | Where |
+|---------|-------|
+| the price in the order differed from the catalogue | orders 2, 5, 18, 21 |
+| an order without items | order 31 |
 
-4. Join-запросы
-<img width="1046" height="684" alt="image" src="https://github.com/user-attachments/assets/b889ab73-46be-4826-99f1-17c7e9170332" />
+### How to run
 
+You need MySQL 8. The script deletes the `public_home` database if it exists and creates it again.
+
+```bash
+git clone https://github.com/Svellpy/sql-practice-database.git
+cd sql-practice-database
+mysql -u root -p < database.sql
+mysql -u root -p --table public_home < queries/04_join.sql
+```
+
+You can also import `database.sql` in phpMyAdmin and paste the queries there.
+
+On every push GitHub Actions loads the database into MySQL 8.4, runs all queries and compares the number of rows with the expected one.
+
+---
+
+## Русский
+
+Небольшая база данных интернет-магазина для практики SQL: пользователи, товары, заказы и позиции заказов, а также 21 запрос от простых выборок до оконных функций.
+
+**Стек:** MySQL 8, GitHub Actions
+
+### Схема базы
+
+Схема со связями между таблицами показана [выше](#database-schema).
+
+| Таблица | Содержание |
+|---------|------------|
+| `users` | пользователи |
+| `products` | товары |
+| `orders` | заказы |
+| `order_items` | позиции заказов: какой товар, сколько и по какой цене |
+
+### Запросы
+
+| Файл | Темы |
+|------|------|
+| [01_select.sql](queries/01_select.sql) | `WHERE`, `LIKE`, `BETWEEN` |
+| [02_sort_and_limit.sql](queries/02_sort_and_limit.sql) | `ORDER BY`, `LIMIT`, `OFFSET` |
+| [03_aggregation.sql](queries/03_aggregation.sql) | `COUNT`, `AVG`, `GROUP BY`, `HAVING` |
+| [04_join.sql](queries/04_join.sql) | `JOIN`, `LEFT JOIN`, соединение четырёх таблиц |
+| [05_subqueries.sql](queries/05_subqueries.sql) | подзапросы, `NOT EXISTS`, `ROW_NUMBER` |
+| [06_data_checks.sql](queries/06_data_checks.sql) | поиск ошибок в данных |
+
+### Найденные и исправленные ошибки в данных
+
+В первой версии базы были ошибки, которые находят запросы вроде тех, что лежат в [06_data_checks.sql](queries/06_data_checks.sql):
+
+| Проблема | Где |
+|----------|-----|
+| цена в заказе отличалась от цены в каталоге | заказы 2, 5, 18, 21 |
+| заказ без товаров | заказ 31 |
+
+### Как запустить
+
+Нужен MySQL 8. Скрипт удаляет базу `public_home`, если она уже есть, и создаёт её заново.
+
+```bash
+git clone https://github.com/Svellpy/sql-practice-database.git
+cd sql-practice-database
+mysql -u root -p < database.sql
+mysql -u root -p --table public_home < queries/04_join.sql
+```
+
+Ещё можно импортировать `database.sql` в phpMyAdmin и выполнять запросы там.
+
+При каждом push GitHub Actions загружает базу в MySQL 8.4, выполняет все запросы и сверяет количество строк с ожидаемым.

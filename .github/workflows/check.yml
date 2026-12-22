@@ -1,0 +1,33 @@
+name: SQL check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Connection settings
+        run: printf '[client]\nhost=127.0.0.1\nuser=root\ndefault-character-set=utf8mb4\n' > ~/.my.cnf
+      - name: Load database
+        run: mysql < database.sql
+      - name: Run queries
+        run: python3 .github/scripts/check_queries.py
